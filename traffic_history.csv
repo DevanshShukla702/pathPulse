@@ -1,0 +1,13 @@
+timestamp,location,delay_minutes,congestion_level,incident_type,severity
+2024-01-15 08:00:00,5th Avenue,15,0.35,None,low
+2024-01-15 09:00:00,5th Avenue,32,0.65,Congestion,medium
+2024-01-15 10:00:00,5th Avenue,28,0.58,Congestion,medium
+2024-01-15 11:00:00,5th Avenue,22,0.45,None,low
+2024-01-15 12:00:00,5th Avenue,45,0.75,Accident,high
+2024-01-15 13:00:00,Broadway,52,0.82,Construction,high
+2024-01-15 14:00:00,Broadway,38,0.62,Congestion,medium
+2024-01-15 15:00:00,Park Avenue,65,0.88,Accident,high
+2024-01-15 16:00:00,Park Avenue,58,0.78,Congestion,medium
+2024-01-15 17:00:00,3rd Avenue,42,0.68,Incident,medium
+2024-01-15 18:00:00,3rd Avenue,35,0.55,None,low
+2024-01-15 19:00:00,3rd Avenue,28,0.45,None,low

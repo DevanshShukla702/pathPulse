@@ -1,0 +1,37 @@
+{
+  "predictions": [
+    {
+      "timestamp": "2024-01-15T12:00:00Z",
+      "location": "5th Avenue",
+      "predicted_delay": 45,
+      "confidence": 0.92,
+      "actual_delay": 42
+    },
+    {
+      "timestamp": "2024-01-15T13:00:00Z",
+      "location": "Broadway",
+      "predicted_delay": 52,
+      "confidence": 0.88,
+      "actual_delay": 55
+    },
+    {
+      "timestamp": "2024-01-15T14:00:00Z",
+      "location": "Park Avenue",
+      "predicted_delay": 38,
+      "confidence": 0.95,
+      "actual_delay": 36
+    },
+    {
+      "timestamp": "2024-01-15T15:00:00Z",
+      "location": "3rd Avenue",
+      "predicted_delay": 65,
+      "confidence": 0.85,
+      "actual_delay": 68
+    }
+  ],
+  "model_info": {
+    "version": "1.0",
+    "last_updated": "2024-01-15T12:00:00Z",
+    "accuracy": 0.91
+  }
+}

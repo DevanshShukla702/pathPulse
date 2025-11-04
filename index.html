@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Traffic Prediction System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-traffic-light"></i>
+                <span>TrafficAI</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="#home" class="nav-link">Home</a></li>
+                <li><a href="#map" class="nav-link">Map</a></li>
+                <li><a href="#predictions" class="nav-link">Predictions</a></li>
+                <li><a href="#about" class="nav-link">About</a></li>
+            </ul>
+            <div class="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero">
+        <div class="hero-content">
+            <h1>AI-Powered Traffic Prediction</h1>
+            <p>Real-time traffic forecasting with machine learning</p>
+            <button class="btn btn-primary" onclick="document.getElementById('map').scrollIntoView({behavior: 'smooth'})">
+                Get Started
+            </button>
+        </div>
+        <div class="hero-background"></div>
+    </section>
+
+    <!-- Map Section -->
+    <section id="map" class="map-section">
+        <div class="map-container">
+            <div id="map" class="map"></div>
+            
+            <!-- Map Controls -->
+            <div class="map-controls">
+                <div class="control-group">
+                    <label>Source Location</label>
+                    <div class="input-group">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <input type="text" id="source" placeholder="Enter source address" />
+                    </div>
+                </div>
+                <div class="control-group">
+                    <label>Destination</label>
+                    <div class="input-group">
+                        <i class="fas fa-map-pin"></i>
+                        <input type="text" id="destination" placeholder="Enter destination address" />
+                    </div>
+                </div>
+                <button class="btn btn-secondary" onclick="getRoute()">
+                    <i class="fas fa-route"></i> Get Route
+                </button>
+            </div>
+
+            <!-- Zoom Controls -->
+            <div class="zoom-controls">
+                <button class="zoom-btn" onclick="zoomIn()" title="Zoom In">
+                    <i class="fas fa-plus"></i>
+                </button>
+                <button class="zoom-btn" onclick="zoomOut()" title="Zoom Out">
+                    <i class="fas fa-minus"></i>
+                </button>
+            </div>
+
+            <!-- Layer Toggle -->
+            <div class="layer-toggle">
+                <button class="layer-btn active" onclick="switchLayer('street')" title="Street View">
+                    <i class="fas fa-road"></i>
+                </button>
+                <button class="layer-btn" onclick="switchLayer('satellite')" title="Satellite View">
+                    <i class="fas fa-satellite"></i>
+                </button>
+                <button class="layer-btn" onclick="toggleTraffic()" title="Toggle Traffic">
+                    <i class="fas fa-car"></i>
+                </button>
+            </div>
+
+            <!-- Live Traffic Feed -->
+            <div class="traffic-feed">
+                <div class="feed-header">
+                    <h3>Live Traffic Events</h3>
+                    <span class="live-indicator">
+                        <span class="pulse"></span> Live
+                    </span>
+                </div>
+                <div id="trafficEvents" class="feed-content"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Predictions Section -->
+    <section id="predictions" class="predictions-section">
+        <div class="predictions-container">
+            <h2>Traffic Predictions</h2>
+            
+            <!-- Metrics Cards -->
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-icon">
+                        <i class="fas fa-hourglass-half"></i>
+                    </div>
+                    <div class="metric-content">
+                        <h4>Avg Delay</h4>
+                        <p class="metric-value" id="avgDelay">--</p>
+                        <span class="metric-trend up">↑ 5% from yesterday</span>
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <div class="metric-icon">
+                        <i class="fas fa-traffic-light"></i>
+                    </div>
+                    <div class="metric-content">
+                        <h4>Congestion Level</h4>
+                        <p class="metric-value" id="congestionLevel">--</p>
+                        <span class="metric-trend down">↓ 3% from yesterday</span>
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <div class="metric-icon">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="metric-content">
+                        <h4>Active Incidents</h4>
+                        <p class="metric-value" id="activeIncidents">--</p>
+                        <span class="metric-trend">Last updated: now</span>
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <div class="metric-icon">
+                        <i class="fas fa-route"></i>
+                    </div>
+                    <div class="metric-content">
+                        <h4>Optimal Routes</h4>
+                        <p class="metric-value" id="optimalRoutes">--</p>
+                        <span class="metric-trend">AI recommended</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Prediction Chart -->
+            <div class="chart-container">
+                <h3>Traffic Prediction vs Actual</h3>
+                <canvas id="predictionChart"></canvas>
+            </div>
+
+            <!-- Prediction Details -->
+            <div class="prediction-details">
+                <h3>Detailed Predictions</h3>
+                <div id="predictionsList" class="predictions-list"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="about-section">
+        <div class="about-container">
+            <h2>About TrafficAI</h2>
+            <div class="about-grid">
+                <div class="about-card">
+                    <i class="fas fa-brain"></i>
+                    <h3>AI-Powered</h3>
+                    <p>Advanced machine learning algorithms predict traffic patterns with high accuracy.</p>
+                </div>
+                <div class="about-card">
+                    <i class="fas fa-bolt"></i>
+                    <h3>Real-Time</h3>
+                    <p>Live traffic data updates every 5 seconds for the most current information.</p>
+                </div>
+                <div class="about-card">
+                    <i class="fas fa-map"></i>
+                    <h3>Interactive Maps</h3>
+                    <p>Explore traffic conditions with our interactive map interface.</p>
+                </div>
+                <div class="about-card">
+                    <i class="fas fa-chart-line"></i>
+                    <h3>Analytics</h3>
+                    <p>Comprehensive analytics and insights into traffic trends and patterns.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2025 TrafficAI. All rights reserved. | AI-Powered Traffic Prediction System</p>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
