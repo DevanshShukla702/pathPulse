@@ -1,7 +1,3 @@
-import { Chart } from "@/components/ui/chart"
-// Import Leaflet library
-const L = window.L
-
 // Initialize map
 let map
 let currentLayer = "street"
@@ -10,46 +6,100 @@ const trafficMarkers = []
 let routeLayer
 let chart
 
-// Map initialization
+function checkLibraries() {
+  const leafletLoaded = typeof window.L !== "undefined" && window.L.map
+  const chartLoaded = typeof window.Chart !== "undefined"
+
+  console.log("[v0] Leaflet loaded:", leafletLoaded)
+  console.log("[v0] Chart.js loaded:", chartLoaded)
+
+  return { leafletLoaded, chartLoaded }
+}
+
+// Map initialization with improved error handling
 function initMap() {
-  map = L.map("map").setView([40.7128, -74.006], 13)
+  console.log("[v0] Starting map initialization...")
 
-  // Street layer
-  const streetLayer = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    attribution: "© OpenStreetMap contributors",
-    maxZoom: 19,
-  })
+  const { leafletLoaded } = checkLibraries()
 
-  // Satellite layer
-  const satelliteLayer = L.tileLayer(
-    "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
-    {
-      attribution: "Tiles © Esri",
-      maxZoom: 18,
-    },
-  )
+  if (!leafletLoaded) {
+    console.error("[v0] Leaflet library not available yet, retrying...")
+    setTimeout(initMap, 500)
+    return
+  }
 
-  streetLayer.addTo(map)
+  const mapContainer = document.getElementById("traffic-map")
+  if (!mapContainer) {
+    console.error("[v0] Map container #traffic-map not found!")
+    return
+  }
 
-  // Store layers
-  map.streetLayer = streetLayer
-  map.satelliteLayer = satelliteLayer
+  console.log("[v0] Map container found:", mapContainer)
+  console.log("[v0] Container size:", mapContainer.offsetWidth, "x", mapContainer.offsetHeight)
 
-  // Add traffic events
-  addTrafficEvents()
+  try {
+    // Clear any existing map
+    if (map) {
+      map.remove()
+    }
 
-  // Update traffic events every 5 seconds
-  setInterval(updateTrafficEvents, 5000)
+    const L = window.L
+    map = L.map("traffic-map", {
+      center: [40.7128, -74.006],
+      zoom: 13,
+      zoomControl: true,
+      attributionControl: true,
+    })
 
-  // Initialize chart
-  initChart()
+    console.log("[v0] Map initialized successfully")
+    console.log("[v0] Map view:", map.getCenter(), "Zoom:", map.getZoom())
 
-  // Update metrics
-  updateMetrics()
+    // Street layer
+    const streetLayer = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: "© OpenStreetMap contributors",
+      maxZoom: 19,
+      detectRetina: true,
+    })
+
+    // Satellite layer
+    const satelliteLayer = L.tileLayer(
+      "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+      {
+        attribution: "Tiles © Esri",
+        maxZoom: 18,
+        detectRetina: true,
+      },
+    )
+
+    streetLayer.addTo(map)
+    console.log("[v0] Street layer added")
+
+    // Store layers for switching
+    map.streetLayer = streetLayer
+    map.satelliteLayer = satelliteLayer
+
+    // Add traffic events
+    addTrafficEvents()
+
+    // Update traffic events every 5 seconds
+    setInterval(updateTrafficEvents, 5000)
+
+    // Initialize chart
+    initChart()
+
+    // Update metrics
+    updateMetrics()
+
+    console.log("[v0] Map initialization complete")
+  } catch (error) {
+    console.error("[v0] Error during map initialization:", error.message)
+    console.error("[v0] Stack:", error.stack)
+  }
 }
 
 // Add traffic events to map
 function addTrafficEvents() {
+  console.log("[v0] Adding traffic events...")
   const events = [
     { lat: 40.758, lng: -73.9855, type: "Accident", severity: "high", description: "Multi-vehicle collision" },
     { lat: 40.7489, lng: -73.968, type: "Construction", severity: "medium", description: "Road work in progress" },
@@ -58,6 +108,7 @@ function addTrafficEvents() {
     { lat: 40.7282, lng: -73.7949, type: "Delay", severity: "low", description: "Traffic delay" },
   ]
 
+  const L = window.L
   events.forEach((event) => {
     const color = event.severity === "high" ? "#ff4757" : event.severity === "medium" ? "#ffa500" : "#00d084"
     const marker = L.circleMarker([event.lat, event.lng], {
@@ -72,11 +123,14 @@ function addTrafficEvents() {
     marker.bindPopup(`<strong>${event.type}</strong><br>${event.description}`)
     trafficMarkers.push({ marker, event })
   })
+  console.log("[v0] Traffic events added:", events.length)
 }
 
 // Update traffic events
 function updateTrafficEvents() {
   const feedContent = document.getElementById("trafficEvents")
+  if (!feedContent) return
+
   const events = [
     { type: "Accident", severity: "high", description: "Multi-vehicle collision on 5th Ave", time: "now" },
     { type: "Construction", severity: "medium", description: "Road work on Broadway", time: "2 min ago" },
@@ -102,7 +156,14 @@ function updateTrafficEvents() {
 
 // Switch map layer
 function switchLayer(layer) {
+  console.log("[v0] Switching to layer:", layer)
+  if (!map) {
+    console.error("[v0] Map not initialized")
+    return
+  }
+
   currentLayer = layer
+  const L = window.L
 
   if (layer === "street") {
     map.removeLayer(map.satelliteLayer)
@@ -114,12 +175,13 @@ function switchLayer(layer) {
 
   // Update button states
   document.querySelectorAll(".layer-btn").forEach((btn) => btn.classList.remove("active"))
-  event.target.classList.add("active")
+  document.querySelectorAll(".layer-btn")[layer === "street" ? 0 : 1].classList.add("active")
 }
 
 // Toggle traffic visibility
 function toggleTraffic() {
   trafficVisible = !trafficVisible
+  console.log("[v0] Traffic visibility toggled:", trafficVisible)
   trafficMarkers.forEach(({ marker }) => {
     if (trafficVisible) {
       map.addLayer(marker)
@@ -131,11 +193,11 @@ function toggleTraffic() {
 
 // Zoom controls
 function zoomIn() {
-  map.zoomIn()
+  if (map) map.zoomIn()
 }
 
 function zoomOut() {
-  map.zoomOut()
+  if (map) map.zoomOut()
 }
 
 // Get route
@@ -148,6 +210,13 @@ function getRoute() {
     return
   }
 
+  if (!map) {
+    console.error("[v0] Map not initialized")
+    return
+  }
+
+  console.log("[v0] Getting route from", source, "to", destination)
+
   // Simulate route
   const routeCoords = [
     [40.7128, -74.006],
@@ -159,6 +228,7 @@ function getRoute() {
     map.removeLayer(routeLayer)
   }
 
+  const L = window.L
   routeLayer = L.polyline(routeCoords, {
     color: "#00d4ff",
     weight: 3,
@@ -171,9 +241,20 @@ function getRoute() {
 
 // Initialize chart
 function initChart() {
+  console.log("[v0] Initializing chart...")
   const ctx = document.getElementById("predictionChart")
-  if (!ctx) return
+  if (!ctx) {
+    console.warn("[v0] Chart canvas not found")
+    return
+  }
 
+  const { chartLoaded } = checkLibraries()
+  if (!chartLoaded) {
+    console.error("[v0] Chart.js not loaded")
+    return
+  }
+
+  const Chart = window.Chart
   const hours = Array.from({ length: 24 }, (_, i) => `${i}:00`)
   const actualData = Array.from({ length: 24 }, () => Math.floor(Math.random() * 100) + 20)
   const predictedData = Array.from({ length: 24 }, () => Math.floor(Math.random() * 100) + 20)
@@ -223,6 +304,7 @@ function initChart() {
       },
     },
   })
+  console.log("[v0] Chart initialized successfully")
 }
 
 // Update metrics
@@ -234,32 +316,53 @@ function updateMetrics() {
 
   // Add predictions
   const predictionsList = document.getElementById("predictionsList")
-  const predictions = [
-    { time: "12:00 PM", value: "45 min" },
-    { time: "1:00 PM", value: "52 min" },
-    { time: "2:00 PM", value: "38 min" },
-    { time: "3:00 PM", value: "65 min" },
-    { time: "4:00 PM", value: "78 min" },
-  ]
+  if (predictionsList) {
+    const predictions = [
+      { time: "12:00 PM", value: "45 min" },
+      { time: "1:00 PM", value: "52 min" },
+      { time: "2:00 PM", value: "38 min" },
+      { time: "3:00 PM", value: "65 min" },
+      { time: "4:00 PM", value: "78 min" },
+    ]
 
-  predictionsList.innerHTML = predictions
-    .map(
-      (p) => `
-        <div class="prediction-item">
-            <span class="prediction-time">${p.time}</span>
-            <span class="prediction-value">${p.value}</span>
-        </div>
-    `,
-    )
-    .join("")
+    predictionsList.innerHTML = predictions
+      .map(
+        (p) => `
+          <div class="prediction-item">
+              <span class="prediction-time">${p.time}</span>
+              <span class="prediction-value">${p.value}</span>
+          </div>
+      `,
+      )
+      .join("")
+  }
 }
 
-// Initialize on page load
 document.addEventListener("DOMContentLoaded", () => {
-  initMap()
-  updateTrafficEvents()
+  console.log("[v0] DOM loaded")
 
-  // Smooth scrolling
+  // Wait for libraries to load
+  let attempts = 0
+  const maxAttempts = 20
+
+  function waitForLibraries() {
+    const { leafletLoaded, chartLoaded } = checkLibraries()
+
+    if (leafletLoaded && chartLoaded) {
+      console.log("[v0] All libraries loaded, initializing app...")
+      initMap()
+      updateTrafficEvents()
+    } else if (attempts < maxAttempts) {
+      attempts++
+      setTimeout(waitForLibraries, 250)
+    } else {
+      console.error("[v0] Libraries failed to load after", maxAttempts * 250, "ms")
+    }
+  }
+
+  waitForLibraries()
+
+  // Smooth scrolling for navigation links
   document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
     anchor.addEventListener("click", function (e) {
       e.preventDefault()

@@ -173,12 +173,17 @@ body {
   border-radius: var(--radius);
   overflow: hidden;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  height: 600px;
 }
 
-#map {
+#traffic-map {
   height: 600px;
   width: 100%;
   border-radius: var(--radius);
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+  position: relative;
+  display: block;
+  z-index: 1;
 }
 
 .map-controls {
@@ -190,12 +195,17 @@ body {
   padding: 1.5rem;
   border-radius: var(--radius);
   border: 1px solid rgba(0, 212, 255, 0.2);
-  z-index: 400;
+  z-index: 401;
   min-width: 300px;
+  visibility: visible;
+  display: block;
+  opacity: 1;
 }
 
 .control-group {
   margin-bottom: 1rem;
+  display: block;
+  visibility: visible;
 }
 
 .control-group label {
@@ -204,6 +214,7 @@ body {
   font-size: 0.9rem;
   color: var(--secondary);
   font-weight: 600;
+  visibility: visible;
 }
 
 .input-group {
@@ -214,11 +225,13 @@ body {
   border-radius: 8px;
   padding: 0.75rem;
   margin-bottom: 0.5rem;
+  visibility: visible;
 }
 
 .input-group i {
   color: var(--secondary);
   margin-right: 0.5rem;
+  visibility: visible;
 }
 
 .input-group input {
@@ -228,6 +241,9 @@ body {
   color: var(--light);
   outline: none;
   font-size: 0.95rem;
+  visibility: visible;
+  display: block;
+  width: 100%;
 }
 
 .input-group input::placeholder {
@@ -241,7 +257,7 @@ body {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  z-index: 400;
+  z-index: 401;
 }
 
 .zoom-btn {
@@ -257,6 +273,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
+  z-index: 401;
 }
 
 .zoom-btn:hover {
@@ -270,7 +287,7 @@ body {
   right: 20px;
   display: flex;
   gap: 10px;
-  z-index: 400;
+  z-index: 401;
 }
 
 .layer-btn {
@@ -286,6 +303,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
+  z-index: 401;
 }
 
 .layer-btn.active {
@@ -308,7 +326,7 @@ body {
   border-radius: var(--radius);
   width: 300px;
   max-height: 400px;
-  z-index: 400;
+  z-index: 401;
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -420,6 +438,33 @@ body {
     opacity: 1;
     transform: translateX(0);
   }
+}
+
+.leaflet-control {
+  background: rgba(10, 14, 39, 0.95) !important;
+  border: 1px solid rgba(0, 212, 255, 0.2) !important;
+  border-radius: 8px !important;
+  z-index: 400 !important;
+}
+
+.leaflet-control-zoom-in,
+.leaflet-control-zoom-out {
+  color: var(--secondary) !important;
+  background-color: rgba(10, 14, 39, 0.95) !important;
+}
+
+.leaflet-control-zoom-in:hover,
+.leaflet-control-zoom-out:hover {
+  background-color: rgba(0, 212, 255, 0.1) !important;
+}
+
+.leaflet-tile {
+  filter: brightness(0.8) contrast(1.1);
+}
+
+.leaflet-pane,
+.leaflet-map-pane {
+  z-index: 1 !important;
 }
 
 /* Predictions Section */
@@ -659,7 +704,7 @@ body {
     font-size: 1rem;
   }
 
-  #map {
+  #traffic-map {
     height: 400px;
   }
 
